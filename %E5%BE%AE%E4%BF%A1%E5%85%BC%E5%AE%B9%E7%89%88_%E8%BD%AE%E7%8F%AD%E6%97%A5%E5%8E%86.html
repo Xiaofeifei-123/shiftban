@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="description" content="个人轮班日历：上二休一排班查询，支持月份切换、日期详情和排班设置。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f5f7fb">
+<title>我的轮班日历</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#172033;--muted:#778196;--line:#e8ecf2;--work:#15965b;--rest:#3978df;--holiday:#d99527;--accent:#245bd6;--shadow:0 8px 28px rgba(31,48,79,.07)}
+*{box-sizing:border-box}button,input{font:inherit}button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em}.title{font-size:25px;font-weight:800;margin:4px 0}.sub{font-size:13px;color:var(--muted)}.pill{font-size:12px;padding:7px 10px;border-radius:999px;background:#e8f6ee;color:#147b49;white-space:nowrap}
+.card{background:var(--card);border-radius:18px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}.start{display:flex;justify-content:space-between;align-items:center;gap:10px}.start strong{display:block;font-size:17px;margin-top:5px}.muted{color:var(--muted);font-size:12px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.monthname{font-size:22px;font-weight:800}.nav{border:0;background:#f0f3f8;width:38px;height:38px;border-radius:12px;font-size:22px;color:#34425c;cursor:pointer}.nav:active,button:active{transform:scale(.97)}
+.week,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.week div{text-align:center;color:var(--muted);font-size:12px;padding:7px 0}.day{min-height:66px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;color:var(--text)}
+.day.empty{border:0;background:transparent;cursor:default}.day .num{font-size:14px;font-weight:650}.day .tag{font-size:10px;line-height:1.2}.day.work{background:#eff9f3;border-color:#d5efdf}.day.work .tag{color:var(--work)}.day.rest{background:#eff5ff;border-color:#d9e6ff}.day.rest .tag{color:var(--rest)}.day.holiday{background:#fff7e9;border-color:#f4e3bf}.day.holiday .tag{color:var(--holiday)}.day.selected{outline:2px solid var(--accent);outline-offset:1px}.day.today .num:after{content:"·";color:var(--accent);font-size:20px;margin-left:2px}
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin-top:14px}.legend span{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.dot{width:9px;height:9px;border-radius:50%}.detail{display:flex;align-items:center;justify-content:space-between;gap:12px}.detail h2{font-size:18px;margin:4px 0}.status{font-size:13px;font-weight:700;border-radius:999px;padding:7px 11px}.status.work{color:var(--work);background:#e8f6ee}.status.rest{color:var(--rest);background:#eaf1ff}.status.holiday{color:var(--holiday);background:#fff3dc}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.stat{background:#f7f8fb;border-radius:13px;padding:12px;text-align:center}.stat b{font-size:23px;display:block}.stat small{color:var(--muted);font-size:12px}.stat.work b{color:var(--work)}.stat.rest b{color:var(--rest)}.stat.holiday b{color:var(--holiday)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:11px;padding:10px 13px;background:#edf1f7;color:#27344b;font-size:13px;cursor:pointer}.btn.primary{background:var(--accent);color:white}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.settings label{font-size:12px;color:var(--muted);display:block}.settings input{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;color:var(--text);background:#fff}
+.note{font-size:12px;line-height:1.7;color:var(--muted);margin-top:12px}.next{font-size:14px;line-height:1.7}.next strong{color:var(--accent)}
+@media(max-width:420px){.wrap{padding:16px 10px 30px}.card{padding:13px}.day{min-height:58px}.day .num{font-size:13px}.day .tag{font-size:9px}.title{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="eyebrow">PERSONAL SHIFT CALENDAR</div><div class="title">我的轮班日历</div><div class="sub">上二休一 · 自动排班查询</div></div>
+    <span class="pill">手机适配版</span>
+  </header>
+
+  <section class="card start">
+    <div><div class="muted">排班计算起点</div><strong>2026年12月22日 · 周二</strong><div class="muted">连续上班第 1 天</div></div>
+    <div style="font-size:30px">🗓️</div>
+  </section>
+
+  <section class="card">
+    <div class="monthbar"><button class="nav" id="prev" aria-label="上个月">‹</button><div class="monthname" id="monthTitle"></div><button class="nav" id="next" aria-label="下个月">›</button></div>
+    <div class="week"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+    <div class="calendar" id="calendar"></div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--work)"></i>上班</span>
+      <span><i class="dot" style="background:var(--rest)"></i>休息</span>
+      <span><i class="dot" style="background:var(--holiday)"></i>春节固定休息</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="muted">所选日期</div>
+    <div class="detail"><div><h2 id="selectedDate">—</h2><div class="muted" id="detailText">点击日历日期查看安排</div></div><span id="status" class="status rest">—</span></div>
+    <div class="stats">
+      <div class="stat work"><b id="workCount">0</b><small>本月上班</small></div>
+      <div class="stat rest"><b id="restCount">0</b><small>本月普通休息</small></div>
+      <div class="stat holiday"><b id="holidayCount">0</b><small>春节固定休息</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="font-weight:750;margin-bottom:8px">排班规则与设置</div>
+    <div class="next" id="nextRest">正在计算下一次休息日…</div>
+    <div class="settings">
+      <label>春节正月初一（可修改）<input type="date" id="springStart" value="2027-02-06"></label>
+      <label>排班起始日（可修改）<input type="date" id="startDate" value="2026-12-22"></label>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn primary" id="todayBtn">回到今天</button>
+      <button class="btn" id="yearBtn">查看未来12个月</button>
+      <button class="btn" id="printBtn">打印 / 保存为PDF</button>
+    </div>
+    <div class="note">
+      规则：12月1日至次年3月31日按上二休一连续轮班；4月1日至11月30日周六固定休息，轮班进度继续推进。若周六对应轮班第2个工作日，则周六、周日连续休息，周一重新开始。春节正月初一至初三固定休息且暂停轮班进度，初四恢复轮班。<br>
+      注：春节日期按当年正月初一填写；当前预设为2027年2月6日。此网页可离线使用，跨年份查询时请按当年农历日期更新春节起始日。
+    </div>
+  </section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const same=(a,b)=>key(a)===key(b);
+let view=new Date(2027,0,1,12), selected=new Date(2027,0,1,12);
+let scheduleCache=new Map();
+
+function buildSchedule(until){
+  const start=parse($('startDate').value||'2026-12-22');
+  const spring=parse($('springStart').value||'2027-02-06');
+  const festival=new Set([0,1,2].map(n=>key(addDays(spring,n))));
+  const result=new Map();
+  let phase=0, weekendReset=false;
+  for(let d=new Date(start);d<=until;d=addDays(d,1)){
+    const k=key(d), m=d.getMonth()+1, dow=d.getDay();
+    if(festival.has(k)){result.set(k,'holiday');continue;}
+    if(weekendReset && dow===0){result.set(k,'rest');phase=0;weekendReset=false;continue;}
+    if(m>=4 && m<=11 && dow===6){
+      result.set(k,'rest');
+      if(phase===1){weekendReset=true;}
+      else if(phase===0){phase=1;}
+      else {phase=0;}
+      continue;
+    }
+    if(phase===2){result.set(k,'rest');phase=0;}
+    else {result.set(k,'work');phase++;}
+  }
+  return result;
+}
+function statusOf(d){
+  if(!scheduleCache.has('map'))scheduleCache.set('map',buildSchedule(addDays(new Date(2032,11,31,12),0)));
+  return scheduleCache.get('map').get(key(d))||'before';
+}
+function label(s){return s==='work'?'上班':s==='holiday'?'春节休息':s==='rest'?'休息':'未排班'}
+function render(){
+  $('monthTitle').textContent=`${view.getFullYear()}年${view.getMonth()+1}月`;
+  const first=new Date(view.getFullYear(),view.getMonth(),1,12), days=new Date(view.getFullYear(),view.getMonth()+1,0,12).getDate();
+  const offset=first.getDay(), total=Math.ceil((offset+days)/7)*7;
+  const cal=$('calendar');cal.innerHTML='';
+  for(let i=0;i<total;i++){
+    const n=i-offset+1;
+    if(n<1||n>days){const e=document.createElement('div');e.className='day empty';cal.appendChild(e);continue}
+    const d=new Date(view.getFullYear(),view.getMonth(),n,12), s=statusOf(d);
+    const b=document.createElement('button');b.className=`day ${s} ${same(d,selected)?'selected':''} ${same(d,new Date())?'today':''}`;
+    b.innerHTML=`<span class="num">${n}</span><span class="tag">${label(s)}</span>`;
+    b.addEventListener('click',()=>{selected=d;render()});cal.appendChild(b);
+  }
+  const s=statusOf(selected);
+  $('selectedDate').textContent=`${selected.getFullYear()}年${selected.getMonth()+1}月${selected.getDate()}日 星期${'日一二三四五六'[selected.getDay()]}`;
+  $('detailText').textContent=s==='holiday'?'春节正月初一至初三固定休息':s==='rest'?'当天休息，无需上班':'按轮班安排正常上班';
+  $('status').textContent=label(s);$('status').className=`status ${s}`;
+  let c={work:0,rest:0,holiday:0};
+  for(let n=1;n<=days;n++)c[statusOf(new Date(view.getFullYear(),view.getMonth(),n,12))]++;
+  $('workCount').textContent=c.work;$('restCount').textContent=c.rest;$('holidayCount').textContent=c.holiday;
+  let next=null;
+  for(let i=0;i<370;i++){const d=addDays(new Date(),i);if(statusOf(d)==='rest'||statusOf(d)==='holiday'){next=d;break}}
+  $('nextRest').innerHTML=next?`下一次休息：<strong>${next.getFullYear()}年${next.getMonth()+1}月${next.getDate()}日（星期${'日一二三四五六'[next.getDay()]}）</strong> · ${Math.round((new Date(key(next))-new Date(key(new Date())))/86400000)}天后`:'暂无数据';
+}
+function refresh(){scheduleCache.clear();render()}
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1,12);selected=new Date(view);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1,12);selected=new Date(view);render()};
+$('todayBtn').onclick=()=>{view=new Date(new Date().getFullYear(),new Date().getMonth(),1,12);selected=new Date();render()};
+$('yearBtn').onclick=()=>{view=new Date();view.setDate(1);view.setHours(12);selected=new Date(view);render();window.scrollTo({top:0,behavior:'smooth'})};
+$('printBtn').onclick=()=>window.print();
+$('springStart').addEventListener('change',refresh);$('startDate').addEventListener('change',refresh);
+render();
+</script>
+</body>
+</html>
